@@ -2,10 +2,11 @@
 """Generate Neem email signature pages from people.json.
 
 Usage:
-  python3 generate.py            # build a page for everyone in people.json
+  python3 generate.py            # build a page for everyone in people/*.json
   python3 generate.py "Name"     # build only the person whose name matches
 
-Each page is written to signatures/<first-last>.html. Open it in a browser,
+People live in people/<brand>.json (neem.json, paymenow.json); the file name
+sets the brand. Each page is written to signatures/<brand>/<first-last>.html. Open it in a browser,
 click "Copy signature", and paste into Gmail (Settings > Signature).
 """
 import html, json, re, sys
@@ -22,7 +23,6 @@ BRANDS = {
         "web_url": "https://www.neem.io", "web_text": "neem.io",
         "linkedin_url": "https://www.linkedin.com/company/neemdotio",
     },
-    # Set "brand": "paymenow" on a person in people.json to use this template.
     "paymenow": {
         "logo": "paymenow-logo-keyline.png", "alt": "Neem Paymenow", "logo_w": 163, "logo_h": 21,
         "web_url": "https://paymenow.neem.io/", "web_text": "paymenow.neem.io",
@@ -107,16 +107,26 @@ function copySig(){{var el=document.getElementById('sig'),r=document.createRange
 '''
 
 
+def load_people():
+    people = []
+    for f in sorted((ROOT / "people").glob("*.json")):
+        if f.stem not in BRANDS:
+            sys.exit(f"people/{f.name}: unknown brand {f.stem!r} (expected one of {', '.join(BRANDS)})")
+        for p in json.loads(f.read_text(encoding="utf-8")):
+            people.append({**p, "brand": f.stem})
+    return people
+
+
 def main():
-    people = json.loads((ROOT / "people.json").read_text(encoding="utf-8"))
+    people = load_people()
     if len(sys.argv) > 1:
         want = " ".join(sys.argv[1:]).lower()
         people = [p for p in people if want in p["name"].lower()]
         if not people:
-            sys.exit(f"No one in people.json matches {want!r}")
-    out = ROOT / "signatures"
-    out.mkdir(exist_ok=True)
+            sys.exit(f"No one in people/*.json matches {want!r}")
     for p in people:
+        out = ROOT / "signatures" / p["brand"]
+        out.mkdir(parents=True, exist_ok=True)
         slug = re.sub(r"[^a-z0-9]+", "-", p["name"].lower()).strip("-")
         path = out / f"{slug}.html"
         path.write_text(PAGE.format(name=html.escape(p["name"]), sig=signature(p)), encoding="utf-8")
