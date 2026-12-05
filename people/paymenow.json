@@ -28,5 +28,10 @@
     "title": "Program Associate",
     "phone": "+92 307 2687849",
     "email": "wase@neem.io"
+  },
+  {
+    "name": "Neem Paymenow",
+    "layout": "stacked",
+    "tagline": "Financial wellness partner for your business & people."
   }
 ]
