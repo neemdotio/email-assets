@@ -18,6 +18,9 @@ The file name sets the brand, so there is no `brand` field on a person.
 
 The signature loads its images from this repo's `main` branch, so keep the repo public and **don't rename or move the PNGs**: every signature already pasted into Gmail points at these root paths.
 
+### Old links
+Before the business-line folders, pages lived at `signatures/<name>.html`. Those paths are kept as tiny redirect stubs (they send the browser to `signatures/<brand>/<name>.html`) so links already shared with the team keep working. New people don't need a stub. Don't delete them while old links are in use.
+
 ### Index page
 `index.html` lists everyone by business line with a search box, linking to each signature page. `generate.py` rebuilds it on every run, so it stays in sync with `people/*.json`. Commit it along with the signature pages.
 
