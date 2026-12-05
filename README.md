@@ -18,5 +18,8 @@ The file name sets the brand, so there is no `brand` field on a person.
 
 The signature loads its images from this repo's `main` branch, so keep the repo public and **don't rename or move the PNGs**: every signature already pasted into Gmail points at these root paths.
 
+### Index page
+`index.html` lists everyone by business line with a search box, linking to each signature page. `generate.py` rebuilds it on every run, so it stays in sync with `people/*.json`. Commit it along with the signature pages.
+
 ### Stacked brand signature
 For shared mailboxes (support@, info@): add an entry with `"layout": "stacked"`, `"tagline"` and optional `"instagram"` handle, e.g. `Neem Team` in `people/neem.json`. It shows logo, tagline, then website | LinkedIn | Instagram. It uses the logo of the file it is in.

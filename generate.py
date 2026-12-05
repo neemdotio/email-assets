@@ -107,6 +107,54 @@ function copySig(){{var el=document.getElementById('sig'),r=document.createRange
 '''
 
 
+INDEX = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Neem email signatures</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{{margin:0;background:#F5F4F1;font-family:'General Sans','Helvetica Neue',Helvetica,Arial,sans-serif;color:#111}}
+.wrap{{max-width:760px;margin:0 auto;padding:40px 24px}}
+h1{{font-size:22px;font-weight:600;margin:0 0 6px}} p.sub{{color:#6B6B6B;margin:0 0 20px;font-size:14px}}
+input{{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;font-size:14px;border:1px solid #E0DDD7;border-radius:6px;margin-bottom:24px}}
+h2{{font-size:15px;font-weight:600;margin:24px 0 10px}}
+ul{{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #E0DDD7;border-radius:8px}}
+li{{border-top:1px solid #E0DDD7}} li:first-child{{border-top:0}}
+a{{display:block;padding:10px 14px;color:#111;text-decoration:none;font-size:14px}} a:hover{{background:#F5F4F1}}
+a span{{color:#6B6B6B;margin-left:8px;font-size:13px}}
+.none{{display:none;color:#6B6B6B;font-size:14px}}
+</style></head><body><div class="wrap">
+<h1>Neem email signatures</h1>
+<p class="sub">Find your name, open your page, and copy your signature into Gmail.</p>
+<input id="q" type="search" placeholder="Search by name or title" autofocus>
+{sections}
+<p class="none" id="none">No match. Ask marketing to add you.</p>
+</div>
+<script>
+var q=document.getElementById('q');
+q.addEventListener('input',function(){{var t=q.value.toLowerCase(),shown=0;
+document.querySelectorAll('li').forEach(function(li){{var m=li.textContent.toLowerCase().indexOf(t)>-1;li.style.display=m?'':'none';if(m)shown++;}});
+document.querySelectorAll('section').forEach(function(s){{s.style.display=s.querySelector('li:not([style*="none"])')?'':'none';}});
+document.getElementById('none').style.display=shown?'none':'block';}});
+</script></body></html>
+'''
+
+
+def slugify(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def write_index(people):
+    sections = []
+    for brand, b in BRANDS.items():
+        rows = "\n".join(
+            f'<li><a href="signatures/{brand}/{slugify(p["name"])}.html">{html.escape(p["name"])}'
+            f'<span>{html.escape(p.get("title") or p.get("tagline") or "Shared mailbox")}</span></a></li>'
+            for p in sorted((p for p in people if p["brand"] == brand), key=lambda p: p["name"].lower()))
+        if rows:
+            label = "Neem Paymenow" if brand == "paymenow" else "Neem"
+            sections.append(f'<section><h2>{label}</h2><ul>\n{rows}\n</ul></section>')
+    (ROOT / "index.html").write_text(INDEX.format(sections="\n".join(sections)), encoding="utf-8")
+    print("wrote index.html")
+
+
 def load_people():
     people = []
     for f in sorted((ROOT / "people").glob("*.json")):
@@ -119,6 +167,7 @@ def load_people():
 
 def main():
     people = load_people()
+    write_index(people)
     if len(sys.argv) > 1:
         want = " ".join(sys.argv[1:]).lower()
         people = [p for p in people if want in p["name"].lower()]
@@ -127,8 +176,7 @@ def main():
     for p in people:
         out = ROOT / "signatures" / p["brand"]
         out.mkdir(parents=True, exist_ok=True)
-        slug = re.sub(r"[^a-z0-9]+", "-", p["name"].lower()).strip("-")
-        path = out / f"{slug}.html"
+        path = out / f"{slugify(p['name'])}.html"
         path.write_text(PAGE.format(name=html.escape(p["name"]), sig=signature(p)), encoding="utf-8")
         print("wrote", path.relative_to(ROOT))
 
